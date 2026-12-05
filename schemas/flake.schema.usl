@@ -1,0 +1,21 @@
+@schema("usl-schema")
+
+[meta]
+name = "NixFlake"
+description = "Schema for a Nix flake.nix specification authored natively in USL"
+
+[fields.description]
+type = "String"
+required = true
+
+[fields.inputs]
+type = "Map"
+required = true
+
+[fields.inputs.values]
+type = "Record"
+allow_extra = true
+
+[fields.outputs]
+type = "Fn"
+required = true

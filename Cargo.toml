@@ -1,0 +1,24 @@
+[workspace]
+members = [
+    "crates/usl-core",
+    "crates/usl-macros",
+    "crates/usl",
+    "crates/usl-cli",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "Universal Specification Language (Russell's Universal Specification Language) — pure functional, strongly typed, TOML-ergonomic specification language"
+
+[workspace.dependencies]
+usl-core = { path = "crates/usl-core" }
+usl-macros = { path = "crates/usl-macros" }
+usl = { path = "crates/usl" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+clap = { version = "4.6", features = ["derive"] }
+parking_lot = "0.12"

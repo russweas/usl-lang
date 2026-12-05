@@ -1,0 +1,21 @@
+# Caddyfile emitted via `usl emit examples/caddy.usl --format caddy`
+
+let host = std.sys.hostname()
+let upstream = std.env.get("APP_UPSTREAM") ?? "127.0.0.1:8080"
+
+struct Site {
+  encode: [String],
+  reverse_proxy: String,
+  header: Map<String, String>,
+}
+
+[global]
+email = "ops@${host}"
+
+[sites."api.example.com"]: Site
+encode = ["zstd", "gzip"]
+reverse_proxy = upstream
+header = {
+  X-Served-By = host,
+  Strict-Transport-Security = "max-age=31536000;",
+}

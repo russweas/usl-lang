@@ -1,0 +1,28 @@
+# nginx.conf emitted via `usl emit examples/nginx.usl --format nginx`
+
+let host = std.sys.hostname()
+
+struct Location {
+  proxy_pass: String,
+  proxy_set_header: [String],
+}
+
+worker_processes = "auto"
+
+[events]
+worker_connections = 1024
+
+[http]
+sendfile = true
+keepalive_timeout = 65
+
+[http.upstreams.api_backend]
+server = "127.0.0.1:8080"
+
+[[http.servers]]
+listen = 80
+server_name = host
+
+[http.servers.locations."/"]: Location
+proxy_pass = "http://api_backend"
+proxy_set_header = ["Host", "$host"]

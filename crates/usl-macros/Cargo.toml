@@ -1,0 +1,12 @@
+[package]
+name = "usl-macros"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Procedural macros for generating typed Rust structs directly from USL schemas"
+
+[lib]
+proc-macro = true
+
+[dependencies]
+usl-core.workspace = true

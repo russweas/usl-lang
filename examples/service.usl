@@ -1,0 +1,52 @@
+@schema("./service.schema.usl")
+@version("0.1")
+
+import { offset_port } from "./ports.usl"
+
+newtype Port = Int
+newtype Hostname = String
+
+enum Environment {
+  Dev,
+  Staging,
+  Prod,
+}
+
+struct Endpoint {
+  host: Hostname,
+  port: Port,
+}
+
+let env_raw = std.env.get("APP_ENV") ?? "dev"
+
+fn parse_env(raw: String) -> Environment =
+  match raw {
+    "prod" => Environment::Prod,
+    "staging" => Environment::Staging,
+    _ => Environment::Dev,
+  }
+
+let env = parse_env(env_raw)
+
+fn replicas_for(target: Environment) -> Int =
+  match target {
+    Environment::Prod => 6,
+    Environment::Staging => 2,
+    Environment::Dev => 1,
+  }
+
+fn host_for(target: Environment) -> Hostname =
+  match target {
+    Environment::Prod => Hostname("0.0.0.0"),
+    _ => Hostname("127.0.0.1"),
+  }
+
+[service]
+name = "billing-api"
+env = env
+endpoint = Endpoint {
+  host = host_for(env),
+  port = Port(offset_port(8000, 80)),
+}
+replicas = replicas_for(env)
+tags = ["http", "billing", "${env_raw}"]

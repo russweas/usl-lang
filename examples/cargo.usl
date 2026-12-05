@@ -1,0 +1,23 @@
+@schema("../schemas/cargo.schema.usl")
+
+struct CargoPackage {
+  name: String,
+  version: String,
+  edition: String,
+  license?: String,
+  description?: String,
+}
+
+let name = "demo-service"
+let version = "0.2.0"
+
+[package]: CargoPackage
+name = name
+version = version
+edition = "2024"
+license = "MIT"
+description = "Built on ${std.sys.os()}/${std.sys.arch()}"
+
+[dependencies]: Map<String, Any>
+serde = { version = "1.0", features = ["derive"] }
+thiserror = "2.0"

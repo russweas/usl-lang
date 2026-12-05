@@ -1,0 +1,12 @@
+[package]
+name = "usl-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Core lexer, parser, typechecker, lazy evaluator, schema engine, and emitters for USL"
+
+[dependencies]
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+parking_lot.workspace = true

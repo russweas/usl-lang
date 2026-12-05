@@ -1,0 +1,15 @@
+[package]
+name = "usl-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "CLI for checking, evaluating, and compiling USL files to JSON, YAML, XML, and Nix"
+
+[[bin]]
+name = "usl"
+path = "src/main.rs"
+
+[dependencies]
+usl-core.workspace = true
+usl.workspace = true
+clap.workspace = true

@@ -1,0 +1,28 @@
+# Puppet manifest (.pp) emitted via `usl emit examples/site.puppet.usl --format puppet`
+
+let node_name = std.sys.hostname()
+let web_pkg = if std.sys.os() == "linux" then "nginx" else "caddy"
+
+struct PackageResource {
+  ensure: String,
+}
+
+struct ServiceResource {
+  ensure: String,
+  enable: Bool,
+}
+
+[node."${node_name}"]
+include = ["profile::base", "profile::web"]
+
+[node."${node_name}".package."${web_pkg}"]: PackageResource
+ensure = "installed"
+
+[node."${node_name}".service."${web_pkg}"]: ServiceResource
+ensure = "running"
+enable = true
+
+[node."${node_name}".file."/etc/motd"]
+ensure = "file"
+mode = "0644"
+content = "Managed by USL on ${node_name} (${std.sys.os()}/${std.sys.arch()})\n"

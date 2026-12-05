@@ -1,0 +1,97 @@
+# Reusable USL Nix Flake Standard Library
+# Import strongly typed Nix domain types and helpers with explicit imports:
+#   import { NixFlakeOutputs, NixPkgs, NixApp, Derivation, for_default_systems } from "./lib/nix.usl"
+
+import { Path } from "std"
+
+struct Derivation {
+  name?: String,
+  outPath?: String,
+}
+
+struct NixApp {
+  type: String,
+  program: String,
+}
+
+struct CargoLock {
+  lockFile: Path,
+}
+
+struct BuildRustPackageArgs {
+  pname: String,
+  version: String,
+  src: FlakeSelf,
+  cargoLock: CargoLock,
+}
+
+struct RustPlatform {
+  buildRustPackage: BuildRustPackageArgs -> Derivation,
+}
+
+struct HostPlatform {
+  system: String,
+}
+
+struct Stdenv {
+  hostPlatform: HostPlatform,
+}
+
+struct MkShellArgs {
+  packages: [Derivation],
+}
+
+struct NixPkgs {
+  rustPlatform: RustPlatform,
+  stdenv: Stdenv,
+  mkShell: MkShellArgs -> Derivation,
+  cargo: Derivation,
+  rustc: Derivation,
+  rustfmt: Derivation,
+  clippy: Derivation,
+}
+
+struct NixLib {
+  genAttrs: ([String], (String) -> Any) -> Any,
+}
+
+struct NixpkgsInput {
+  lib: NixLib,
+  legacyPackages: Map<NixPkgs>,
+}
+
+struct FlakeSelf {
+  packages: Map<Map<Derivation>>,
+}
+
+struct FlakeOutputs {
+  packages?: Map<Map<Derivation>>,
+  apps?: Map<Map<NixApp>>,
+  devShells?: Map<Map<Derivation>>,
+}
+
+# Standard Flake `outputs` function type signature for `[outputs]: NixFlakeOutputs`
+type NixFlakeOutputs = ({ self: FlakeSelf, nixpkgs: NixpkgsInput }) -> FlakeOutputs
+
+# Common target systems supported by Nix flakes
+let default_systems: [String] = [
+  "x86_64-linux",
+  "aarch64-linux",
+  "x86_64-darwin",
+  "aarch64-darwin",
+]
+
+# Reusable Nix-compatible `forAllSystems` helper:
+# Maps a per-pkgs builder across a list of Nix target systems.
+fn for_all_systems<T>(nixpkgs: NixpkgsInput, systems: [String], f: NixPkgs -> T) -> Map<T> =
+  nixpkgs.lib.genAttrs(
+    systems,
+    |system: String| -> T { f(nixpkgs.legacyPackages[system]) }
+  )
+
+# Convenience wrapper using `default_systems`
+fn for_default_systems<T>(nixpkgs: NixpkgsInput, f: NixPkgs -> T) -> Map<T> =
+  nixpkgs.lib.genAttrs(
+    default_systems,
+    |system: String| -> T { f(nixpkgs.legacyPackages[system]) }
+  )

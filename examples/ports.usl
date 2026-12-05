@@ -1,0 +1,7 @@
+# Shared port calculation helpers
+fn offset_port(base: Int, delta: Int) -> Int = base + delta
+
+fn clamp(val: Int, lo: Int, hi: Int) -> Int =
+  if val < lo then lo
+  else if val > hi then hi
+  else val

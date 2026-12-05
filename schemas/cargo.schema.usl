@@ -1,0 +1,21 @@
+@schema("usl-schema")
+
+struct CargoPackage {
+  name: String,
+  version: String,
+  edition: String,
+  license?: String,
+  description?: String,
+}
+
+[meta]
+name = "CargoManifest"
+description = "Strongly typed Rust Cargo.toml specification"
+
+[fields.package]
+type = "CargoPackage"
+required = true
+
+[fields.dependencies]
+type = "Map"
+values = "Any"

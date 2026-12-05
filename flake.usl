@@ -1,0 +1,49 @@
+@schema("./schemas/flake.schema.usl")
+@version("0.1")
+
+# Universal Specification Language — self-hosted Nix flake written in pure, strongly-typed USL.
+# Regenerate flake.nix with:
+#   usl emit flake.usl --format nix --nix-header "Generated from flake.usl by USL — edit flake.usl instead" -o flake.nix
+
+import { Path } from "std"
+import {
+  NixFlakeOutputs,
+  NixPkgs,
+  NixApp,
+  Derivation,
+  for_default_systems as for_each,
+} from "./lib/nix.usl"
+
+let pname = "usl"
+let version = "0.1.0"
+
+description = "USL (Russell's Universal Specification Language) — emitted from flake.usl"
+
+[inputs.nixpkgs]
+url = "github:NixOS/nixpkgs/nixos-unstable"
+
+[outputs]: NixFlakeOutputs
+packages = for_each(nixpkgs, |pkgs: NixPkgs| -> Map<Derivation> {
+  let pkg = pkgs.rustPlatform.buildRustPackage({
+    pname,
+    version,
+    src = self,
+    cargoLock.lockFile = Path("./Cargo.lock"),
+  })
+  usl = pkg
+  default = pkg
+})
+
+apps = for_each(nixpkgs, |pkgs: NixPkgs| -> Map<NixApp> {
+  let sys = pkgs.stdenv.hostPlatform.system
+  default = {
+    type = "app",
+    program = "${self.packages[sys].usl}/bin/${pname}",
+  }
+})
+
+devShells = for_each(nixpkgs, |pkgs: NixPkgs| -> Map<Derivation> {
+  default = pkgs.mkShell({
+    packages = [pkgs.cargo, pkgs.rustc, pkgs.rustfmt, pkgs.clippy],
+  })
+})
