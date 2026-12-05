@@ -1,0 +1,16 @@
+@schema("usl-schema")
+
+import { types } from "std"
+
+struct Worker { name: String, cpu: Int }
+
+[meta]
+name = "WorkerCluster"
+
+[fields.cluster]
+required = true
+
+[fields.cluster.fields]
+region  = { type = types.String, required = true }
+tls     = { type = types.Bool, required = true }
+workers = { type = types.List(Worker), required = true }

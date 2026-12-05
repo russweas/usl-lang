@@ -1,0 +1,29 @@
+@schema("usl-schema")
+
+import { types } from "std"
+
+[meta]
+name = "BillingInterface"
+
+[fields.package]
+type = types.String
+required = true
+
+[fields.namespace]
+type = types.String
+required = true
+
+[fields.Account]
+required = true
+
+[fields.Account.fields]
+id   = { type = types.String, required = true, enum = ["Int", "i32", "i64"] }
+name = { type = types.String, required = true, enum = ["String", "string"] }
+
+[fields.AccountService]
+type = "Map"
+required = true
+
+[fields.AccountService.values.fields]
+request  = { type = types.String, required = true, enum = ["Account"] }
+response = { type = types.String, required = true, enum = ["Account"] }

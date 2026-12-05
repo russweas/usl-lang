@@ -1,0 +1,11 @@
+@schema("./billing.schema.usl")
+
+package = "billing.v1"
+namespace = "billing.v1"
+
+[Account]
+id = "Int"
+name = "String"
+
+[AccountService]
+Get = { request = "Account", response = "Account" }

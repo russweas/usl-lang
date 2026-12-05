@@ -1,0 +1,7 @@
+@schema("./proxy.schema.usl")
+
+let upstream = "127.0.0.1:8080"
+
+[sites."api.example.com"]
+encode = ["zstd", "gzip"]
+reverse_proxy = upstream

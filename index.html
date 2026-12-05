@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>USL — Universal Specification Language</title>
+  <meta name="description" content="Write readable, typed configuration with USL. Reuse values and functions, validate against a schema, and emit the files your tools expect." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090b10;
+      --bg-elev: #0f131b;
+      --bg-card: #131823;
+      --bg-code: #0b0e15;
+      --border: #202737;
+      --border-hi: #2f3a52;
+      --text: #e8edf7;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --accent: #f97316;
+      --accent-2: #38bdf8;
+      --accent-soft: rgba(249, 115, 22, 0.14);
+      --accent-2-soft: rgba(56, 189, 248, 0.12);
+      --green: #34d399;
+      --purple: #c084fc;
+      --yellow: #fbbf24;
+      --pink: #f472b6;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --mono: "JetBrains Mono", ui-monospace, "Fira Code", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(249, 115, 22, 0.14), transparent 65%),
+        radial-gradient(800px 460px at 85% 0%, rgba(56, 189, 248, 0.12), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    code, pre { font-family: var(--mono); }
+
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(9, 11, 16, 0.78);
+      border-bottom: 1px solid rgba(32, 39, 55, 0.75);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-size: 1.05rem;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), #fb923c 55%, var(--accent-2));
+      display: grid;
+      place-items: center;
+      color: #090b10;
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 0.9rem;
+      box-shadow: 0 6px 20px rgba(249, 115, 22, 0.35);
+    }
+    .brand small {
+      color: var(--dim);
+      font-weight: 500;
+      font-size: 0.78rem;
+      margin-left: 2px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 15px;
+      border-radius: 9px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hi);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .nav-cta:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .hero {
+      padding: 76px 0 64px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.02fr 1.08fr;
+      gap: 44px;
+      align-items: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(249, 115, 22, 0.35);
+      background: var(--accent-soft);
+      color: #fdba74;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      margin-bottom: 20px;
+    }
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+    h1 {
+      font-size: clamp(2.35rem, 4.4vw, 3.55rem);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+    .gradient-text {
+      background: linear-gradient(105deg, #fff 15%, #fdba74 62%, #7dd3fc 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .lead {
+      color: var(--muted);
+      font-size: 1.08rem;
+      max-width: 540px;
+      margin-bottom: 28px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #ea580c);
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(249, 115, 22, 0.28);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 32px rgba(249, 115, 22, 0.38);
+    }
+    .btn-ghost {
+      background: var(--bg-card);
+      border-color: var(--border-hi);
+      color: var(--text);
+    }
+    .btn-ghost:hover {
+      border-color: var(--accent-2);
+      transform: translateY(-1px);
+    }
+    .target-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--dim);
+    }
+    .target-chip {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .window {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .window-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 15px;
+      background: #0e131e;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+    .dots {
+      display: flex;
+      gap: 7px;
+    }
+    .dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #283247;
+    }
+    .dots span:nth-child(1) { background: #ef4444; opacity: 0.8; }
+    .dots span:nth-child(2) { background: #f59e0b; opacity: 0.8; }
+    .dots span:nth-child(3) { background: #22c55e; opacity: 0.8; }
+    .window-title {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .window-badge {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--green);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+    }
+    pre.code {
+      padding: 18px 20px;
+      font-size: 0.82rem;
+      line-height: 1.62;
+      overflow-x: auto;
+      color: #dbe4f3;
+      tab-size: 2;
+    }
+
+    .tok-tag { color: #fb923c; }
+    .tok-kw { color: #c084fc; }
+    .tok-fn { color: #38bdf8; }
+    .tok-sec { color: #fbbf24; font-weight: 600; }
+    .tok-str { color: #34d399; }
+    .tok-num { color: #f472b6; }
+    .tok-type { color: #7dd3fc; }
+    .tok-cm { color: #64748b; font-style: italic; }
+    .tok-op { color: #94a3b8; }
+
+    section {
+      padding: 72px 0;
+      border-top: 1px solid rgba(32, 39, 55, 0.55);
+      scroll-margin-top: 72px;
+    }
+    .section-head {
+      max-width: 680px;
+      margin-bottom: 40px;
+    }
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    h2 {
+      font-size: clamp(1.7rem, 3vw, 2.35rem);
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+    .section-head p {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .compile-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+    .output-controls, .format-picker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .format-picker { font: 0.78rem var(--mono); color: var(--muted); }
+    .format-picker select {
+      font: inherit;
+      padding: 5px 8px;
+      border: 1px solid var(--border-hi);
+      border-radius: 7px;
+      background: var(--bg-code);
+      color: var(--text);
+    }
+    .emit-instructions { margin-top: 16px; color: var(--muted); font-size: 0.9rem; }
+    .emit-instructions code { color: var(--text); overflow-wrap: anywhere; }
+    .window .example-downloads { padding: 10px 20px 0; font-size: 0.85rem; }
+    .example-downloads a { color: #7dd3fc; text-decoration: underline; }
+    #copyStatus { min-height: 1.5em; color: var(--green); }
+    .copy-btn {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .copy-btn:hover {
+      color: var(--text);
+      border-color: var(--border-hi);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(19, 24, 35, 0.92), rgba(15, 19, 27, 0.92));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .card:hover {
+      border-color: var(--border-hi);
+      transform: translateY(-2px);
+    }
+    .card-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      border: 1px solid rgba(249, 115, 22, 0.28);
+      color: #fdba74;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+    }
+    .card-icon.blue {
+      background: var(--accent-2-soft);
+      border-color: rgba(56, 189, 248, 0.28);
+      color: #7dd3fc;
+    }
+    .card h3 {
+      font-size: 1.05rem;
+      letter-spacing: -0.015em;
+      margin-bottom: 8px;
+    }
+    .card p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 0.92fr 1.18fr;
+      gap: 32px;
+      align-items: start;
+    }
+    .checklist {
+      list-style: none;
+      display: grid;
+      gap: 14px;
+      margin-top: 20px;
+    }
+    .checklist li {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .checklist strong { color: var(--text); }
+    .check-badge {
+      flex: 0 0 auto;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      color: var(--green);
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      margin-top: 2px;
+    }
+
+    .sdk-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0 48px;
+      color: var(--dim);
+      font-size: 0.88rem;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid,
+      .compile-grid,
+      .split,
+      .sdk-grid {
+        grid-template-columns: 1fr;
+      }
+      .cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .brand small { display: none; }
+      .hero { padding: 48px 0 44px; }
+      .cards {
+        grid-template-columns: 1fr;
+      }
+      section { padding: 52px 0; }
+      pre.code { white-space: pre-wrap; overflow-wrap: anywhere; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#top" class="brand">
+        <span class="brand-mark">usl</span>
+        <span>USL <small>Universal Specification Language</small></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#outputs">Outputs</a>
+        <a href="#features">Features</a>
+        <a href="#schemas">Schemas &amp; Types</a>
+        <a href="#sdk">Rust SDK &amp; CLI</a>
+        <a href="#editor">Editor</a>
+        <a href="#dogfood">Nix Flake</a>
+      </nav>
+      <a class="nav-cta" href="#sdk">Get started &rarr;</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero" style="border-top: none;">
+      <div class="container hero-grid">
+        <div>
+          <div class="pill">
+            <span class="pill-dot"></span>
+            Universal Specification Language
+          </div>
+          <h1>
+            <span class="gradient-text">Configuration you can read, reuse, and check.</span>
+          </h1>
+          <p class="lead">
+            Write settings in TOML-style sections. Use typed functions when values repeat, check the result against a schema, and generate the files your tools already read.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#outputs">Explore examples</a>
+            <a class="btn btn-ghost" href="#sdk">Install and run USL</a>
+          </div>
+          <div class="target-strip">
+            <span>Write</span>
+            <span class="target-chip">.usl</span>
+            <span>→ Check with</span>
+            <span class="target-chip">usl check</span>
+            <span>→ Generate with</span>
+            <span class="target-chip">usl emit</span>
+          </div>
+        </div>
+
+        <div class="window" aria-label="USL example file">
+          <div class="window-bar">
+            <div class="dots"><span></span><span></span><span></span></div>
+            <span class="window-title">examples/service.usl</span>
+            <span class="window-badge">schema verified</span>
+          </div>
+          <p class="example-downloads"><a href="examples/service.schema.usl" download>Download service schema</a></p>
+          <pre class="code"><span class="tok-tag">@schema</span>(<span class="tok-str">"./service.schema.usl"</span>)
+<span class="tok-kw">import</span> { <span class="tok-type">Env</span> } <span class="tok-kw">from</span> <span class="tok-str">"std"</span>
+<span class="tok-kw">import</span> { offset_port } <span class="tok-kw">from</span> <span class="tok-str">"./ports.usl"</span>
+
+<span class="tok-kw">newtype</span> <span class="tok-type">Port</span> = <span class="tok-type">Int</span>
+<span class="tok-kw">newtype</span> <span class="tok-type">Hostname</span> = <span class="tok-type">String</span>
+<span class="tok-kw">enum</span> <span class="tok-type">Environment</span> { Dev, Staging, Prod }
+<span class="tok-kw">struct</span> <span class="tok-type">Endpoint</span> { host: <span class="tok-type">Hostname</span>, port: <span class="tok-type">Port</span> }
+
+<span class="tok-kw">let</span> raw = <span class="tok-type">Env</span>.<span class="tok-fn">get</span>(<span class="tok-str">"APP_ENV"</span>) <span class="tok-op">??</span> <span class="tok-str">"dev"</span>
+<span class="tok-kw">let</span> env = <span class="tok-kw">match</span> raw {
+  <span class="tok-str">"prod"</span> <span class="tok-op">=&gt;</span> Environment::Prod,
+  <span class="tok-str">"staging"</span> <span class="tok-op">=&gt;</span> Environment::Staging,
+  _ <span class="tok-op">=&gt;</span> Environment::Dev,
+}
+
+<span class="tok-kw">fn</span> <span class="tok-fn">replicas_for</span>(e: <span class="tok-type">Environment</span>) <span class="tok-op">-&gt;</span> <span class="tok-type">Int</span> =
+  <span class="tok-kw">match</span> e {
+    Environment::Prod <span class="tok-op">=&gt;</span> <span class="tok-num">6</span>,
+    Environment::Staging <span class="tok-op">=&gt;</span> <span class="tok-num">2</span>,
+    Environment::Dev <span class="tok-op">=&gt;</span> <span class="tok-num">1</span>,
+  }
+
+<span class="tok-sec">[service]</span>
+name = <span class="tok-str">"billing-api"</span>
+env = env
+endpoint = <span class="tok-type">Endpoint</span> {
+  host = <span class="tok-type">Hostname</span>(<span class="tok-str">"127.0.0.1"</span>),
+  port = <span class="tok-type">Port</span>(<span class="tok-fn">offset_port</span>(<span class="tok-num">8000</span>, <span class="tok-num">80</span>)),
+}
+replicas = <span class="tok-fn">replicas_for</span>(env)</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Output Targets -->
+    <section id="outputs">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">Input → Output</div>
+          <h2>See what your tools will read</h2>
+          <p>Choose a target to compare USL source with the file it generates. JSON, YAML, XML, Nix, and TOML share one example. Web servers, build tools, infrastructure, and interface definitions use their own input shapes.</p>
+        </div>
+
+        <div class="compile-grid">
+          <div class="window">
+            <div class="window-bar">
+              <span class="window-title" id="sourceName">workers.usl</span>
+              <span class="window-badge">USL source</span>
+            </div>
+            <pre class="code" id="sourceCode" tabindex="0" aria-label="USL source"></pre>
+          </div>
+
+          <div class="window">
+            <div class="window-bar output-controls">
+              <label class="format-picker" for="outputFormat">Target
+                <select id="outputFormat" aria-controls="sourceCode outputCode">
+                  <optgroup label="Data and configuration">
+                    <option value="json">JSON</option>
+                    <option value="yaml">YAML</option>
+                    <option value="xml">XML</option>
+                    <option value="nix">Nix</option>
+                    <option value="toml">TOML</option>
+                  </optgroup>
+                  <optgroup label="Servers and infrastructure">
+                    <option value="caddy">Caddyfile</option>
+                    <option value="nginx">nginx</option>
+                    <option value="puppet">Puppet</option>
+                    <option value="terraform">Terraform (HCL)</option>
+                  </optgroup>
+                  <optgroup label="Build files">
+                    <option value="buck2">Buck2 (Starlark)</option>
+                    <option value="bazel">Bazel (Starlark)</option>
+                  </optgroup>
+                  <optgroup label="Interface definitions">
+                    <option value="proto">Protocol Buffers (proto3)</option>
+                    <option value="thrift">Apache Thrift</option>
+                  </optgroup>
+                </select>
+              </label>
+              <button class="copy-btn" id="copyOutput" type="button">Copy output</button>
+            </div>
+            <pre class="code" id="outputCode" tabindex="0" aria-label="Generated output"></pre>
+          </div>
+        </div>
+        <div class="emit-instructions">
+          <p class="example-downloads"><a id="downloadSource" href="examples/website/workers.usl" download>Download source</a> · <a id="downloadSchema" href="examples/website/workers.schema.usl" download>Download schema</a></p>
+          <p>Save both files in the same folder, then check and emit the source:</p>
+          <p><code id="checkCommand">usl check workers.usl</code></p>
+          <p><code id="emitCommand">usl emit workers.usl --format json -o workers.json</code></p>
+          <p id="copyStatus" role="status"></p>
+          <noscript><p>Enable JavaScript to view the examples, or run <code>usl emit --help</code> to list the targets.</p></noscript>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Features -->
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">Writing USL</div>
+          <h2>Keep the settings visible. Factor out the repetition.</h2>
+          <p>
+            Start with sections and key-value pairs. Add expressions where you need defaults, derived values, or shared configuration.
+          </p>
+        </div>
+
+        <div class="cards">
+          <article class="card">
+            <div class="card-icon">λ</div>
+            <h3>Reuse a value or a function</h3>
+            <p>
+              Name a value with <code>let</code>, or reuse a calculation with <code>|n: Int| -&gt; Int { n + 1 }</code>. Use scoped blocks for intermediate values and <code>match</code> for alternatives.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon blue">[ ]</div>
+            <h3>Give sections a type</h3>
+            <p>
+              Use familiar <code>[section]</code> headers, dotted keys, and <code>[[array.sections]]</code>. Add a type annotation such as <code>[inputs]: NixFlakeInputs</code> to check a whole section.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">T</div>
+            <h3>Make valid values explicit</h3>
+            <p>
+              A <code>struct</code> names a record shape, an <code>enum</code> describes alternatives, and a <code>newtype</code> distinguishes a <code>Port</code> from a plain integer. Spell out string-keyed maps as <code>Map&lt;String, Derivation&gt;</code>.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon blue">@</div>
+            <h3>Check before you emit</h3>
+            <p>
+              Attach a schema with <code>@schema(...)</code> and run <code>usl check</code> to catch missing fields, mismatched types, or out-of-range values before generating output.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">⇄</div>
+            <h3>Show where values come from</h3>
+            <p>
+              Import <code>Env</code>, <code>Sys</code>, or <code>Path</code> from <code>"std"</code>. Express a fallback as <code>Env.get("APP_ENV") ?? "dev"</code>, or supply a controlled environment through the Rust SDK.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon blue">⇪</div>
+            <h3>Import only what you use</h3>
+            <p>
+              Name each imported symbol, for example <code>import { offset_port } from "./ports.usl"</code>. Use local files, HTTPS, or Git for shared modules. Pass <code>--offline</code> to disable network imports.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Schemas & Types Deep Dive -->
+    <section id="schemas">
+      <div class="container split">
+        <div>
+          <div class="eyebrow">Schemas &amp; Types</div>
+          <h2>Put types, defaults, and limits in one place</h2>
+          <p style="color: var(--muted); margin-top: 10px;">
+            A schema is another USL file. Declare types with <code>newtype</code>, <code>enum</code>, and <code>struct</code>, then use those names alongside descriptors like <code>types.String</code> and <code>types.List(types.String)</code>.
+          </p>
+          <ul class="checklist">
+            <li>
+              <span class="check-badge">✓</span>
+              <span><strong>Required fields:</strong> a service must supply a name, endpoint, and environment.</span>
+            </li>
+            <li>
+              <span class="check-badge">✓</span>
+              <span><strong>Defaults and bounds:</strong> replicas default to <code>1</code> and must be between <code>1</code> and <code>64</code>.</span>
+            </li>
+            <li>
+              <span class="check-badge">✓</span>
+              <span><strong>Use it in Rust:</strong> generate the matching structs, enums, and newtypes instead of maintaining a separate set of definitions.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="window">
+          <div class="window-bar">
+            <div class="dots"><span></span><span></span><span></span></div>
+            <span class="window-title">examples/service.schema.usl</span>
+            <span class="window-badge">usl-schema</span>
+          </div>
+          <pre class="code"><span class="tok-tag">@schema</span>(<span class="tok-str">"usl-schema"</span>)
+
+<span class="tok-kw">import</span> { types } <span class="tok-kw">from</span> <span class="tok-str">"std"</span>
+
+<span class="tok-kw">newtype</span> <span class="tok-type">Port</span> = <span class="tok-type">Int</span>
+<span class="tok-kw">newtype</span> <span class="tok-type">Hostname</span> = <span class="tok-type">String</span>
+
+<span class="tok-kw">enum</span> <span class="tok-type">Environment</span> {
+  Dev,
+  Staging,
+  Prod,
+}
+
+<span class="tok-kw">struct</span> <span class="tok-type">Endpoint</span> {
+  host: <span class="tok-type">Hostname</span>,
+  port: <span class="tok-type">Port</span>,
+}
+
+<span class="tok-sec">[meta]</span>
+name = <span class="tok-str">"ServiceConfig"</span>
+description = <span class="tok-str">"Runtime configuration for an HTTP microservice"</span>
+
+<span class="tok-sec">[fields.service]</span>
+required = <span class="tok-kw">true</span>
+
+<span class="tok-sec">[fields.service.fields]</span>
+name     = { type = <span class="tok-type">types.String</span>, required = <span class="tok-kw">true</span> }
+endpoint = { type = <span class="tok-type">Endpoint</span>, required = <span class="tok-kw">true</span> }
+replicas = { type = <span class="tok-type">types.Int</span>, min = <span class="tok-num">1</span>, max = <span class="tok-num">64</span>, default = <span class="tok-num">1</span> }
+env      = { type = <span class="tok-type">Environment</span>, required = <span class="tok-kw">true</span> }
+tags     = { type = <span class="tok-fn">types.List</span>(<span class="tok-type">types.String</span>) }</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rust SDK & CLI -->
+    <section id="sdk">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">CLI &amp; Rust SDK</div>
+          <h2>Check it from the terminal. Load it as a Rust type.</h2>
+          <p>Run the terminal commands from the repository root. In Rust, add the <code>usl</code> crate as a dependency and use <code>include_schema!</code> to generate types at compile time. The macro resolves the schema path relative to your crate’s manifest.</p>
+        </div>
+
+        <div class="sdk-grid">
+          <div class="window">
+            <div class="window-bar">
+              <span class="window-title">Terminal</span>
+              <span class="window-badge">USL CLI</span>
+            </div>
+            <pre class="code" tabindex="0"><span class="tok-cm"># Install from this checkout</span>
+cargo install --path crates/usl-cli --locked
+
+<span class="tok-cm"># Validate a spec, then emit it</span>
+usl check examples/service.usl
+usl emit examples/service.usl --format json
+
+<span class="tok-cm"># Generate Rust definitions as a file</span>
+usl codegen examples/service.schema.usl -o config.rs</pre>
+          </div>
+
+          <div class="window">
+            <div class="window-bar">
+              <span class="window-title">src/main.rs</span>
+              <span class="window-badge">Rust SDK</span>
+            </div>
+            <pre class="code" tabindex="0"><span class="tok-kw">use</span> usl::Loader;
+
+usl::<span class="tok-fn">include_schema!</span>(<span class="tok-str">"examples/service.schema.usl"</span>);
+
+<span class="tok-kw">fn</span> <span class="tok-fn">main</span>() -&gt; usl::Result&lt;()&gt; {
+    <span class="tok-kw">let</span> cfg: <span class="tok-type">ServiceConfig</span> = Loader::new()
+        .require_schema(<span class="tok-kw">true</span>)
+        .load_file(<span class="tok-str">"examples/service.usl"</span>)?;
+
+    println!(<span class="tok-str">"{}: port {}"</span>, cfg.service.name,
+        cfg.service.endpoint.port.0);
+    Ok(())
+}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="editor">
+      <div class="container split">
+        <div>
+          <div class="eyebrow">Editor setup</div>
+          <h2>Get feedback while you edit</h2>
+          <p style="color: var(--muted); margin-top: 10px;">The <code>usl-lsp</code> server provides parse and type diagnostics, basic completion and hover, document symbols, and go-to-definition for top-level declarations in the same file.</p>
+          <ul class="checklist">
+            <li><span class="check-badge">1</span><span>Install it with <code>cargo install --path crates/usl-lsp --locked</code>.</span></li>
+            <li><span class="check-badge">2</span><span>Add the configuration to <code>~/.config/helix/languages.toml</code>.</span></li>
+            <li><span class="check-badge">3</span><span>Run <code>hx --health usl</code> to check discovery, then open <code>examples/service.usl</code>.</span></li>
+          </ul>
+          <p style="color: var(--muted); margin-top: 16px;">Helix syntax highlighting is separate from the language server and uses Tree-sitter queries.</p>
+        </div>
+        <div class="window">
+          <div class="window-bar"><span class="window-title">Helix · languages.toml</span></div>
+          <pre class="code" tabindex="0"><span class="tok-sec">[language-server.usl-lsp]</span>
+command = <span class="tok-str">"usl-lsp"</span>
+
+<span class="tok-sec">[[language]]</span>
+name = <span class="tok-str">"usl"</span>
+scope = <span class="tok-str">"source.usl"</span>
+file-types = [<span class="tok-str">"usl"</span>]
+roots = [<span class="tok-str">"flake.usl"</span>, <span class="tok-str">".git"</span>]
+comment-token = <span class="tok-str">"#"</span>
+indent = { tab-width = <span class="tok-num">2</span>, unit = <span class="tok-str">"  "</span> }
+language-servers = [<span class="tok-str">"usl-lsp"</span>]</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dogfooded Flake Section -->
+    <section id="dogfood">
+      <div class="container split">
+        <div>
+          <div class="eyebrow">A working example</div>
+          <h2>Write a Nix flake as typed sections</h2>
+          <p style="color: var(--muted); margin-top: 10px;">
+            USL’s own <code>flake.usl</code> generates its <code>flake.nix</code>. Its inputs are a typed record, and its outputs are a typed function written as a section.
+          </p>
+          <ul class="checklist">
+            <li>
+              <span class="check-badge">✓</span>
+              <span><strong>TOML function blocks:</strong> <code>[outputs]: NixFlakeOutputs</code> binds <code>self</code> and <code>nixpkgs</code> directly into the section body and compiles to <code>outputs = { self, nixpkgs }: ...</code>.</span>
+            </li>
+            <li>
+              <span class="check-badge">✓</span>
+              <span><strong>Pick a channel by name:</strong> import <code>NixFlakeInputs</code> and <code>Channel</code> from <code>lib/nix.usl</code>. <code>channel_url(Channel::NixosUnstable)</code> supplies the URL without repeating the branch string.</span>
+            </li>
+            <li>
+              <span class="check-badge">✓</span>
+              <span><strong>Run it:</strong> <code>nix run . -- check flake.usl</code> runs USL using the flake it generated.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="window">
+          <div class="window-bar">
+            <div class="dots"><span></span><span></span><span></span></div>
+            <span class="window-title">flake.usl</span>
+            <span class="window-badge">Excerpt</span>
+          </div>
+          <p class="example-downloads"><a href="schemas/flake.schema.usl" download>Download flake schema</a></p>
+          <pre class="code"><span class="tok-tag">@schema</span>(<span class="tok-str">"./schemas/flake.schema.usl"</span>)
+<span class="tok-kw">import</span> { <span class="tok-type">Path</span> } <span class="tok-kw">from</span> <span class="tok-str">"std"</span>
+<span class="tok-kw">import</span> {
+  <span class="tok-type">Channel</span>,
+  channel_url,
+  <span class="tok-type">NixFlakeInputs</span>,
+  <span class="tok-type">NixFlakeOutputs</span>,
+  <span class="tok-type">NixPkgs</span>,
+  <span class="tok-type">NixApp</span>,
+  <span class="tok-type">Derivation</span>,
+  for_default_systems <span class="tok-kw">as</span> for_each,
+} <span class="tok-kw">from</span> <span class="tok-str">"./lib/nix.usl"</span>
+
+<span class="tok-kw">let</span> pname = <span class="tok-str">"usl"</span>
+<span class="tok-kw">let</span> version = <span class="tok-str">"0.1.0"</span>
+
+description = <span class="tok-str">"USL — emitted from flake.usl"</span>
+
+<span class="tok-sec">[inputs]</span>: <span class="tok-type">NixFlakeInputs</span>
+nixpkgs = {
+  url = <span class="tok-fn">channel_url</span>(Channel::NixosUnstable),
+}
+
+<span class="tok-sec">[outputs]</span>: <span class="tok-type">NixFlakeOutputs</span>
+packages = <span class="tok-fn">for_each</span>(nixpkgs,
+  <span class="tok-op">|</span>pkgs: <span class="tok-type">NixPkgs</span><span class="tok-op">|</span> <span class="tok-op">-&gt;</span> <span class="tok-type">Map</span>&lt;<span class="tok-type">String</span>, <span class="tok-type">Derivation</span>&gt; {
+  <span class="tok-kw">let</span> pkg = pkgs.rustPlatform.<span class="tok-fn">buildRustPackage</span>({
+    pname,
+    version,
+    src = self,
+    cargoLock.lockFile = <span class="tok-type">Path</span>(<span class="tok-str">"./Cargo.lock"</span>),
+  })
+  usl = pkg
+  default = pkg
+})
+
+apps = <span class="tok-fn">for_each</span>(nixpkgs,
+  <span class="tok-op">|</span>pkgs: <span class="tok-type">NixPkgs</span><span class="tok-op">|</span> <span class="tok-op">-&gt;</span> <span class="tok-type">Map</span>&lt;<span class="tok-type">String</span>, <span class="tok-type">NixApp</span>&gt; {
+  <span class="tok-kw">let</span> sys = pkgs.stdenv.hostPlatform.system
+  default = {
+    type = <span class="tok-str">"app"</span>,
+    program = <span class="tok-str">"${self.packages[sys].usl}/bin/${pname}"</span>,
+  }
+})</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div class="brand" style="font-size: 0.95rem;">
+        <span class="brand-mark" style="width: 28px; height: 28px; font-size: 0.78rem;">usl</span>
+        <span>Universal Specification Language</span>
+      </div>
+      <div><a href="#outputs">Examples</a> · <a href="#schemas">Schemas</a> · <a href="#editor">Editor setup</a></div>
+    </div>
+  </footer>
+
+  <script>
+    // Static previews generated with `usl emit`.
+    const sources = {
+      "workers.usl": "import { Env } from \"std\"\n\nstruct Worker { name: String, cpu: Int }\n\nlet region = Env.get(\"USL_REGION\") ?? \"us-east-1\"\nlet worker = |idx: Int| -> Worker {\n  Worker { name = \"worker-${idx}\", cpu = 2 }\n}\n\n[cluster]\nregion = region\ntls = true\nworkers = [worker(1), worker(2)]",
+      "proxy.usl": "let upstream = \"127.0.0.1:8080\"\n\n[sites.\"api.example.com\"]\nencode = [\"zstd\", \"gzip\"]\nreverse_proxy = upstream",
+      "nginx.usl": "worker_processes = \"auto\"\n\n[events]\nworker_connections = 1024\n\n[[http.servers]]\nlisten = 80\nserver_name = \"api.example.com\"\n\n[http.servers.locations.\"/\"]\nproxy_pass = \"http://127.0.0.1:8080\"",
+      "packages.usl": "[package.caddy]\nensure = \"installed\"\n\n[service.caddy]\nensure = \"running\"\nenable = true",
+      "assets.usl": "[filegroup.assets]\nsrcs = [\"logo.svg\", \"styles.css\"]",
+      "variables.usl": "[variable.environment]\ndescription = \"Deployment environment\"\ndefault = \"dev\"",
+      "billing.usl": "package = \"billing.v1\"\nnamespace = \"billing.v1\"\n\n[Account]\nid = \"Int\"\nname = \"String\"\n\n[AccountService]\nGet = { request = \"Account\", response = \"Account\" }"
+    };
+    const targets = {
+      json: ["workers.usl","workers.json","{\n  \"cluster\": {\n    \"region\": \"us-east-1\",\n    \"tls\": true,\n    \"workers\": [\n      {\n        \"cpu\": 2,\n        \"name\": \"worker-1\"\n      },\n      {\n        \"cpu\": 2,\n        \"name\": \"worker-2\"\n      }\n    ]\n  }\n}"],
+      yaml: ["workers.usl","workers.yaml","cluster:\n  region: us-east-1\n  tls: true\n  workers:\n    - cpu: 2\n      name: worker-1\n    - cpu: 2\n      name: worker-2"],
+      xml: ["workers.usl","workers.xml","\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\u003cspec>\n  \u003ccluster>\n    \u003cregion>us-east-1\u003c/region>\n    \u003ctls>true\u003c/tls>\n    \u003cworkers>\n      \u003citem>\n        \u003ccpu>2\u003c/cpu>\n        \u003cname>worker-1\u003c/name>\n      \u003c/item>\n      \u003citem>\n        \u003ccpu>2\u003c/cpu>\n        \u003cname>worker-2\u003c/name>\n      \u003c/item>\n    \u003c/workers>\n  \u003c/cluster>\n\u003c/spec>"],
+      nix: ["workers.usl","workers.nix","{\n  cluster = {\n    region = \"us-east-1\";\n    tls = true;\n    workers = [\n      {\n        cpu = 2;\n        name = \"worker-1\";\n      }\n      {\n        cpu = 2;\n        name = \"worker-2\";\n      }\n    ];\n  };\n}"],
+      toml: ["workers.usl","workers.toml","[cluster]\nregion = \"us-east-1\"\ntls = true\n\n[[cluster.workers]]\ncpu = 2\nname = \"worker-1\"\n\n[[cluster.workers]]\ncpu = 2\nname = \"worker-2\""],
+      caddy: ["proxy.usl","Caddyfile","api.example.com {\n    encode zstd gzip\n    reverse_proxy 127.0.0.1:8080\n}"],
+      nginx: ["nginx.usl","nginx.conf","events {\n    worker_connections 1024;\n}\nhttp {\n    server {\n        listen 80;\n        location / {\n            proxy_pass http://127.0.0.1:8080;\n        }\n        server_name api.example.com;\n    }\n}\nworker_processes auto;"],
+      puppet: ["packages.usl","site.pp","package { 'caddy':\n  ensure => 'installed',\n}\nservice { 'caddy':\n  enable => true,\n  ensure => 'running',\n}"],
+      buck2: ["assets.usl","BUCK","filegroup(\n    name = \"assets\",\n    srcs = [\"logo.svg\", \"styles.css\"],\n)"],
+      bazel: ["assets.usl","BUILD.bazel","filegroup(\n    name = \"assets\",\n    srcs = [\"logo.svg\", \"styles.css\"],\n)"],
+      terraform: ["variables.usl","variables.tf","variable \"environment\" {\n  default     = \"dev\"\n  description = \"Deployment environment\"\n}"],
+      proto: ["billing.usl","billing.proto","syntax = \"proto3\";\npackage billing.v1;\n\nmessage Account {\n  int64 id = 1;\n  string name = 2;\n}\n\nservice AccountService {\n  rpc Get(Account) returns (Account);\n}"],
+      thrift: ["billing.usl","billing.thrift","namespace rs billing.v1\nnamespace py billing.v1\n\nstruct Account {\n  1: required i64 id,\n  2: required string name,\n}\n\nservice AccountService {\n  Account Get(1: Account req),\n}"]
+    };
+
+    const exampleDirectory = 'examples/website/';
+    const format = document.getElementById('outputFormat');
+    const sourceCode = document.getElementById('sourceCode');
+    const sourceName = document.getElementById('sourceName');
+    const outputCode = document.getElementById('outputCode');
+    const downloadSource = document.getElementById('downloadSource');
+    const downloadSchema = document.getElementById('downloadSchema');
+    const checkCommand = document.getElementById('checkCommand');
+    const emitCommand = document.getElementById('emitCommand');
+    const copyOutput = document.getElementById('copyOutput');
+    const copyStatus = document.getElementById('copyStatus');
+
+    function showExample() {
+      const [source, destination, result] = targets[format.value];
+      const schema = source.replace(/\.usl$/, '.schema.usl');
+      sourceName.textContent = source;
+      sourceCode.textContent = `@schema("./${schema}")\n\n${sources[source]}`;
+      downloadSource.href = exampleDirectory + source;
+      downloadSchema.href = exampleDirectory + schema;
+      checkCommand.textContent = `usl check ${source}`;
+      outputCode.textContent = result;
+      emitCommand.textContent = `usl emit ${source} --format ${format.value} -o ${destination}`;
+      copyStatus.textContent = '';
+    }
+
+    format.addEventListener('change', showExample);
+    copyOutput.addEventListener('click', async () => {
+      const selected = format.value;
+      try {
+        await navigator.clipboard.writeText(outputCode.textContent + '\n');
+        if (format.value === selected) copyStatus.textContent = 'Copied.';
+      } catch {
+        if (format.value === selected) copyStatus.textContent = 'Clipboard unavailable. Select the output to copy it.';
+      }
+    });
+    showExample();
+  </script>
+</body>
+</html>

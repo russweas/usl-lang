@@ -1,0 +1,4 @@
+@schema("./assets.schema.usl")
+
+[filegroup.assets]
+srcs = ["logo.svg", "styles.css"]

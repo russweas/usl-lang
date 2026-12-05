@@ -1,0 +1,13 @@
+@schema("usl-schema")
+
+import { types } from "std"
+
+[meta]
+name = "StarlarkAssets"
+
+[fields.filegroup]
+type = "Map"
+required = true
+
+[fields.filegroup.values.fields]
+srcs = { type = types.List(types.String), required = true }

@@ -1,0 +1,8 @@
+@schema("./packages.schema.usl")
+
+[package.caddy]
+ensure = "installed"
+
+[service.caddy]
+ensure = "running"
+enable = true

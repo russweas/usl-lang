@@ -1,0 +1,5 @@
+@schema("./variables.schema.usl")
+
+[variable.environment]
+description = "Deployment environment"
+default = "dev"

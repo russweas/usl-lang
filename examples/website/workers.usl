@@ -1,0 +1,15 @@
+@schema("./workers.schema.usl")
+
+import { Env } from "std"
+
+struct Worker { name: String, cpu: Int }
+
+let region = Env.get("USL_REGION") ?? "us-east-1"
+let worker = |idx: Int| -> Worker {
+  Worker { name = "worker-${idx}", cpu = 2 }
+}
+
+[cluster]
+region = region
+tls = true
+workers = [worker(1), worker(2)]

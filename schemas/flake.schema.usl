@@ -1,0 +1,20 @@
+@schema("usl-schema")
+
+import { types } from "std"
+
+[meta]
+name = "NixFlake"
+description = "Schema for a Nix flake.nix specification authored natively in USL"
+
+[fields.description]
+type = types.String
+required = true
+
+[fields.inputs]
+type = types.Record
+required = true
+allow_extra = true
+
+[fields.outputs]
+type = types.Fn
+required = true

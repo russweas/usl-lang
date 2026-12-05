@@ -1,0 +1,34 @@
+@schema("usl-schema")
+
+import { types } from "std"
+
+[meta]
+name = "NginxProxy"
+
+[fields.worker_processes]
+type = types.String
+required = true
+
+[fields.events]
+required = true
+
+[fields.events.fields]
+worker_connections = { type = types.Int, required = true, min = 1 }
+
+[fields.http]
+required = true
+
+[fields.http.fields.servers]
+type = "List"
+required = true
+
+[fields.http.fields.servers.items.fields]
+listen      = { type = types.Int, required = true, min = 1, max = 65535 }
+server_name = { type = types.String, required = true }
+
+[fields.http.fields.servers.items.fields.locations]
+type = "Map"
+required = true
+
+[fields.http.fields.servers.items.fields.locations.values.fields]
+proxy_pass = { type = types.String, required = true }

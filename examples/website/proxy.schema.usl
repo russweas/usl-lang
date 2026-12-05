@@ -1,0 +1,14 @@
+@schema("usl-schema")
+
+import { types } from "std"
+
+[meta]
+name = "CaddyProxy"
+
+[fields.sites]
+type = "Map"
+required = true
+
+[fields.sites.values.fields]
+encode        = { type = types.List(types.String) }
+reverse_proxy = { type = types.String, required = true }

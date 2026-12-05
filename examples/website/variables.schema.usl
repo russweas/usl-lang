@@ -1,0 +1,14 @@
+@schema("usl-schema")
+
+import { types } from "std"
+
+[meta]
+name = "TerraformVariables"
+
+[fields.variable]
+type = "Map"
+required = true
+
+[fields.variable.values.fields]
+description = { type = types.String }
+default     = { type = types.String, required = true }

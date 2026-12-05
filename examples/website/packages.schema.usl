@@ -1,0 +1,21 @@
+@schema("usl-schema")
+
+import { types } from "std"
+
+[meta]
+name = "PuppetPackages"
+
+[fields.package]
+type = "Map"
+required = true
+
+[fields.package.values.fields]
+ensure = { type = types.String, required = true }
+
+[fields.service]
+type = "Map"
+required = true
+
+[fields.service.values.fields]
+ensure = { type = types.String, required = true, enum = ["running", "stopped"] }
+enable = { type = types.Bool, required = true }

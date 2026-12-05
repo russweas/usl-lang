@@ -1,0 +1,13 @@
+@schema("./nginx.schema.usl")
+
+worker_processes = "auto"
+
+[events]
+worker_connections = 1024
+
+[[http.servers]]
+listen = 80
+server_name = "api.example.com"
+
+[http.servers.locations."/"]
+proxy_pass = "http://127.0.0.1:8080"

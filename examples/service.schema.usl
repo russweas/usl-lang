@@ -1,0 +1,31 @@
+@schema("usl-schema")
+
+import { types } from "std"
+
+newtype Port = Int
+newtype Hostname = String
+
+enum Environment {
+  Dev,
+  Staging,
+  Prod,
+}
+
+struct Endpoint {
+  host: Hostname,
+  port: Port,
+}
+
+[meta]
+name = "ServiceConfig"
+description = "Runtime configuration for an HTTP microservice"
+
+[fields.service]
+required = true
+
+[fields.service.fields]
+name     = { type = types.String, required = true }
+endpoint = { type = Endpoint, required = true }
+replicas = { type = types.Int, min = 1, max = 64, default = 1 }
+env      = { type = Environment, required = true }
+tags     = { type = types.List(types.String) }
